@@ -1,5 +1,5 @@
 [Unit]
-Description=Back up the memory database to another machine
+Description=Back up the memory server's notes
 
 [Service]
 Type=oneshot
