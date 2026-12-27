@@ -1,6 +1,6 @@
 /target
+/deploy/config
+/.claude
 *.db
 *.db-wal
 *.db-shm
-/tokens
-/deploy/config

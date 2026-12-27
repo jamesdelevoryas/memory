@@ -1,5 +1,5 @@
 [Unit]
-Description=Nightly memory backup
+Description=Back up the memory server's notes every night
 
 [Timer]
 OnCalendar=*-*-* 03:30:00 UTC

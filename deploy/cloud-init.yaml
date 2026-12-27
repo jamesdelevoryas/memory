@@ -1,44 +1,32 @@
 #cloud-config
-# First-boot setup for the memory server VM. The binary itself is built and
-# installed by deploy.sh. The data lives on a volume whose ext4 filesystem is
-# labeled memory-data; it's mounted at /var/lib/memory whenever it's attached
-# (nofail: the machine still boots without it, and the service then refuses
-# to start rather than run on an empty directory).
+# First boot of a new machine for the memory server (Ubuntu 24.04). The notes
+# live on a volume whose ext4 filesystem is labeled memory-data.
 package_update: true
 package_upgrade: true
-packages:
-  - build-essential
-  - pkg-config
-  - rsync
-  - ufw
-  - sqlite3
-  - debian-keyring
-  - debian-archive-keyring
-  - apt-transport-https
-  - curl
-  - gnupg
+packages: [build-essential, curl, rsync, sqlite3, ufw]
 users:
   - default
   - name: memory
     system: true
     shell: /usr/sbin/nologin
     no_create_home: true
-  # Runs the dreamer (deploy.sh installs Claude Code in its home).
-  - name: dreamer
-    system: true
-    shell: /usr/sbin/nologin
-    homedir: /var/lib/memory-dreamer
-    no_create_home: true
 mounts:
   - [LABEL=memory-data, /var/lib/memory, ext4, "defaults,nofail,discard", "0", "2"]
+bootcmd:
+  # A Hetzner server with only a private address gets no default route and no
+  # DNS. This sends its traffic through the network's gateway. It goes in
+  # netplan, since a plain route is lost when systemd-networkd restarts.
+  - |
+    iface=$(ip -o -4 addr show to 10.0.0.0/16 | awk '{print $2; exit}')
+    if [ -n "$iface" ] && [ -z "$(ip route show default)" ]; then
+      printf 'network:\n  version: 2\n  ethernets:\n    %s:\n      routes:\n      - to: default\n        via: 10.0.0.1\n        on-link: true\n      nameservers:\n        addresses: [185.12.64.1, 185.12.64.2]\n' "$iface" > /etc/netplan/60-private.yaml
+      chmod 600 /etc/netplan/60-private.yaml
+      netplan apply
+    fi
 runcmd:
-  # Caddy from its official apt repo.
-  - curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-  - curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt -o /etc/apt/sources.list.d/caddy-stable.list
-  - apt-get update && apt-get install -y caddy
-  # Rust toolchain for building on the box.
   - curl -sSf https://sh.rustup.rs | HOME=/root sh -s -- -y --profile minimal
-  - ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
+  # Only the proxy's private network reaches the server.
+  - ufw allow OpenSSH && ufw allow from 10.0.0.0/16 to any port 8750 proto tcp && ufw --force enable
   - install -d -o root -g memory -m 0750 /etc/memory
-  # The memory user's uid can differ from the machine that wrote the volume.
-  - if mountpoint -q /var/lib/memory; then chown memory:memory /var/lib/memory && chmod 0700 /var/lib/memory && find /var/lib/memory -mindepth 1 -maxdepth 1 ! -name lost+found -exec chown -R memory:memory {} +; fi
+  # The volume may come from a machine where the memory user had another ID.
+  - mountpoint -q /var/lib/memory && chmod 0700 /var/lib/memory && chown -R memory:memory /var/lib/memory

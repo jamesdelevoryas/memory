@@ -1,9 +1,8 @@
-# Copy to deploy/config (untracked) and set your server's public hostname.
-# The deploy scripts read it; deploy.sh fills it into the Caddyfile and the
-# systemd unit on the server.
-MEMORY_DOMAIN=memory.example.com
-# If a proxy on another machine forwards to this server over a private
-# network: the server's private IP. It then listens there instead of on
-# 127.0.0.1, and deploy.sh leaves Caddy alone unless it's running.
-# MEMORY_PRIVATE_IP=10.0.0.10
-# MEMORY_HOST=root@10.0.0.10
+# Copy to deploy/config, which git ignores, and fill in.
+
+# Where to deploy, over SSH.
+MEMORY_HOST=root@10.0.0.4
+# The address browsers and tools use. Something in front of the server has to
+# serve it over HTTPS and pass requests on to MEMORY_ADDR.
+MEMORY_URL=https://memory.example.com
+MEMORY_ADDR=10.0.0.4:8750

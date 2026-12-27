@@ -1,0 +1,439 @@
+:root {
+  color-scheme: light;
+  --page: #f0eee6;
+  --panel: #faf9f5;
+  --text: #4a4843;
+  --muted: #6b675e;
+  --line: #dcd8cb;
+  --link: #a65135;
+  --accent: #d97757;
+  --private: #7d3f36;
+  --gone: #f2ddd3;
+  --gone-word: #e5bba9;
+  --new: #e6e8d2;
+  --new-word: #cbd0a3;
+  --serif: Lora, "Iowan Old Style", Charter, Georgia, serif;
+  --sans: Poppins, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+}
+
+[data-page-theme="dark"] {
+  color-scheme: dark;
+  --page: #24221f;
+  --panel: #2c2925;
+  --text: #c6c1b6;
+  --muted: #9a948a;
+  --line: #3f3b35;
+  --link: #e0896a;
+  --accent: #e0896a;
+  --private: #d59a8c;
+  --gone: #43302a;
+  --gone-word: #6b4236;
+  --new: #35382a;
+  --new-word: #464c30;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 17px/1.6 var(--serif);
+  overflow-wrap: break-word;
+}
+
+.top,
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  gap: 1.25rem;
+}
+
+nav a {
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font: 500 1rem var(--sans);
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+@media (max-width: 30rem) {
+  nav {
+    gap: 0.9rem;
+  }
+
+  .top button {
+    padding: 0.3rem 0.55rem;
+  }
+}
+
+main {
+  padding-top: 1.75rem;
+  padding-bottom: 5rem;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--sans);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.6rem;
+}
+
+h2 {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+h3,
+h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+p {
+  margin: 0.5rem 0;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.name,
+b {
+  font: 600 1rem/1.4 var(--sans);
+}
+
+.name {
+  text-decoration: none;
+}
+
+.name:hover {
+  text-decoration: underline;
+}
+
+.aside,
+.snippet,
+small {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.count {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tag {
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--muted);
+  font: 500 0.75rem var(--sans);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tag.private {
+  border-color: currentColor;
+  color: var(--private);
+}
+
+blockquote {
+  margin: 0.5rem 0;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+  font-style: italic;
+}
+
+code {
+  font: 0.85em var(--mono);
+}
+
+pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+/* Lists of notes and tools, a note itself, and changes sit on panels. */
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list,
+article,
+.change {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+.list:empty {
+  display: none;
+}
+
+.list li {
+  position: relative;
+  padding: 0.85rem 1.1rem;
+}
+
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.list p {
+  margin: 0.15rem 0 0;
+}
+
+/* The whole row opens the note, not just its name. */
+.list .name::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+article {
+  padding: 1.5rem;
+}
+
+.description {
+  font-size: 1.1rem;
+}
+
+.change {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1.1rem;
+}
+
+.tool,
+.change header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tool div,
+.change header p {
+  flex: 1 1 14rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+summary {
+  color: var(--link);
+  font: 500 0.9rem var(--sans);
+  cursor: pointer;
+}
+
+.diff {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+}
+
+.hunk + .hunk {
+  margin-top: 0.6rem;
+}
+
+.hunk div {
+  position: relative;
+  min-height: 1.6em;
+  padding: 0 0.6rem 0 1.5rem;
+  white-space: pre-wrap;
+}
+
+.gone {
+  background: var(--gone);
+}
+
+.new {
+  background: var(--new);
+}
+
+.gone::before,
+.new::before {
+  position: absolute;
+  left: 0.5rem;
+  content: "+";
+}
+
+.gone::before {
+  content: "−";
+}
+
+mark {
+  background: none;
+  color: inherit;
+}
+
+.gone mark {
+  background: var(--gone-word);
+}
+
+.new mark {
+  background: var(--new-word);
+}
+
+/* Forms */
+
+button,
+.button {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--text);
+  font: 500 0.9rem/1.4 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  border-color: var(--accent);
+}
+
+button.main {
+  border-color: var(--link);
+  color: var(--link);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+::placeholder {
+  color: var(--muted);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.search {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search .button {
+  display: flex;
+  align-items: center;
+}
+
+.note label {
+  display: block;
+  margin: 1.1rem 0;
+  font: 500 0.95rem/1.5 var(--sans);
+}
+
+.note label :is(input, select, textarea) {
+  margin-top: 0.3rem;
+  font: 1rem/1.6 var(--serif);
+}
+
+.note small {
+  display: block;
+  font: 0.9rem/1.5 var(--serif);
+}
+
+.note .check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.5rem 0;
+  font: inherit;
+}
+
+.note .check input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--link);
+}
+
+.problem {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--private);
+  background: var(--panel);
+}
+
+dt {
+  margin-top: 1rem;
+  font: 500 0.95rem var(--sans);
+}
+
+dd {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
